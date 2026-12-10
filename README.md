@@ -8,6 +8,7 @@ Extensions for [ent](https://entgo.io) — the Go entity framework.
 |---------|-------------|
 | [entcascade](./entcascade) | Generate cascade delete functions from schema annotations |
 | [entgqlmulti](./entgqlmulti) | Generate per-API GraphQL schemas from a single ent schema |
+| [entpartialindex](./entpartialindex) | Stop ent auto-migration from rebuilding Postgres partial indexes on every start (stored-predicate DiffHook + a no-database test helper) |
 | [entpoly](./entpoly) | Laravel-style polymorphic relationships — MorphTo / MorphOne / MorphMany / MorphedByMany with compile-time + DB-level type safety + GraphQL union surface |
 | [entreadonly](./entreadonly) | Make a schema read-only at codegen — strips Create/Update/Delete builders so writes fail to compile, while edges + queries + GraphQL stay intact |
 | [entskiptable](./entskiptable) | Exclude externally-owned tables from ent auto-migration via a composable migration DiffHook (no DDL on tables you only read) |
@@ -18,6 +19,7 @@ Extensions for [ent](https://entgo.io) — the Go entity framework.
 ```bash
 go get github.com/ubgo/entx/entcascade
 go get github.com/ubgo/entx/entgqlmulti
+go get github.com/ubgo/entx/entpartialindex
 go get github.com/ubgo/entx/entpoly
 go get github.com/ubgo/entx/entreadonly
 go get github.com/ubgo/entx/entskiptable
@@ -122,6 +124,20 @@ An annotation-driven entc extension records the marked types; a deterministic po
 
 See [entreadonly/README.md](./entreadonly/README.md) for the multi-module auth use case, the "why can't this be dynamic" explanation, and the full mechanism.
 
+## entpartialindex
+
+Postgres stores a partial index predicate in its own spelling (`status IN ('open', 'waiting')` becomes `((status)::text = ANY ((ARRAY['open'::character varying, ...])::text[]))`), and Atlas compares predicates as text, so ent's `Schema.Create` drops and builds every such index again on every start. Keep a map from each predicate to its stored form next to your schemas:
+
+```go
+err := client.Schema.Create(ctx,
+    entpartialindex.WithStoredPredicates(drv, StoredPredicates),
+)
+```
+
+The hook sets an inspected predicate back to your text only when it is exactly the stored form, so a predicate that really changed, a new method or new `INCLUDE` columns are still applied. `MissingForms` and `MismatchedForms` guard the map in a plain go test, without a database.
+
+See [entpartialindex/README.md](./entpartialindex/README.md) for the full rationale, how to find a stored form, and the Postgres test.
+
 ## entskiptable
 
 Stop ent auto-migration from emitting `CREATE` / `ALTER` / `DROP` DDL against tables your client only **reads** — tables owned by another service, another ent client, a view, or a hand-managed migration. Modeling such a table as an `ent.Schema` (so edges work) otherwise lets `client.Schema.Create()` reshape a table you don't own.
@@ -167,6 +183,7 @@ This repo is a [Go workspace](https://go.dev/doc/tutorial/workspaces); each pack
 | ------------------ | ----------------------------------------------------------------------- |
 | `entcascade/`      | Cascade-delete generator (source)                                       |
 | `entgqlmulti/`     | Per-API GraphQL schema generator (source)                               |
+| `entpartialindex/` | Migration DiffHook keeping Postgres partial indexes stable (source)     |
 | `entpoly/`         | Polymorphic relationships generator (source)                            |
 | `entreadonly/`     | Compile-time read-only schema (extension + AST strip) (source)          |
 | `entskiptable/`    | Migration DiffHook excluding externally-owned tables (source)           |

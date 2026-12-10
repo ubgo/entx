@@ -14,12 +14,20 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 |---|---|---|
 | `entcascade` | Library — ent codegen extension (cascade deletes) | [entcascade/CHANGELOG.md](entcascade/CHANGELOG.md) |
 | `entgqlmulti` | Library — ent+entgql extension (per-API SDL split) | [entgqlmulti/CHANGELOG.md](entgqlmulti/CHANGELOG.md) |
+| `entpartialindex` | Library — ent migration DiffHook (stable Postgres partial indexes) | [entpartialindex/CHANGELOG.md](entpartialindex/CHANGELOG.md) |
 | `entpoly` | Library — ent codegen extension (polymorphic relations) | [entpoly/CHANGELOG.md](entpoly/CHANGELOG.md) |
 | `testent` | Test harness for `entcascade` | [testent/CHANGELOG.md](testent/CHANGELOG.md) |
 | `testentgqlmulti` | Test harness for `entgqlmulti` | [testentgqlmulti/CHANGELOG.md](testentgqlmulti/CHANGELOG.md) |
 | `testentpoly` | Test harness for `entpoly` | [testentpoly/CHANGELOG.md](testentpoly/CHANGELOG.md) |
 
 ## What's in each module's `[Unreleased]` right now
+
+### `entpartialindex`
+
+- **Added** — first release (v0.1.0): `WithStoredPredicates` / `Hook`
+  keep ent's `Schema.Create` from rebuilding Postgres partial indexes on
+  every run; `MissingForms`, `MismatchedForms` and the counters guard the
+  map in a plain test.
 
 ### `entpoly`
 
@@ -68,7 +76,7 @@ details.
 
 ## How to read these
 
-- Public libraries (`entcascade`, `entgqlmulti`, `entpoly`) follow
+- Public libraries (`entcascade`, `entgqlmulti`, `entpartialindex`, `entpoly`) follow
   SemVer. Their `[Unreleased]` section accumulates everything that will
   go into the next tagged release.
 - Test harnesses (`test*` modules) don't ship a public API; their

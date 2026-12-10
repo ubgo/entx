@@ -71,11 +71,18 @@ tasks:
       - go build ./enttui/...
       - go build ./testenttui/...
 
+  partialindex:test:
+    desc: "Run entpartialindex tests; set ENTPARTIALINDEX_POSTGRES_DSN to include the Postgres test"
+    dir: ./entpartialindex
+    cmds:
+      - go test ./... -count=1
+
   build:
     desc: Build all workspace modules
     cmds:
       - go build ./entcascade/...
       - go build ./entgqlmulti/...
+      - go build ./entpartialindex/...
       - go build ./enttui/...
       - go build ./testent/...
       - go build ./testentgqlmulti/...
@@ -86,6 +93,7 @@ tasks:
     cmds:
       - cd entcascade && go mod tidy
       - cd entgqlmulti && go mod tidy
+      - cd entpartialindex && go mod tidy
       - cd enttui && go mod tidy
       - cd testent && go mod tidy
       - cd testentgqlmulti && go mod tidy
